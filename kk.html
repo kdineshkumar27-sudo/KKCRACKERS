@@ -1,0 +1,626 @@
+<html>
+<head>
+  <title>Crackers List</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0 10px;
+  }
+
+  h2, h3 {
+    text-align: center;
+    color: #f1f1f1;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #255;
+    margin-bottom: 20px;
+    table-layout: fixed;
+  }
+
+  th, td {
+    border: 1px solid white;
+    padding: 8px;
+    text-align: center;
+    color: white;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+
+  th {
+    background-color: #444;
+  }
+
+  img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+  }
+
+  button {
+    padding: 6px 12px;
+    background-color: #1abc9c;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0 2px;
+  }
+
+  button:hover {
+    background-color: #16a085;
+  }
+
+  .controls {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header-banner {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: cover;
+  }
+  
+  .buttoncontrols {
+	text-align: center;
+	margin: 30px 0;
+   }
+
+  .buttoncontrols button {
+	padding: 12px 24px;
+	font-size: 16px;
+	background-color: #e67e22;
+	border-radius: 6px;
+   }
+
+  .buttoncontrols button:hover {
+	background-color: #d35400;
+   }
+
+  @media (max-width: 768px) {
+    th, td {
+      font-size: 12px;
+      padding: 6px;
+    }
+
+    img {
+      width: 30px;
+      height: 30px;
+    }
+
+    button {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    table {
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    h2, h3 {
+      font-size: 18px;
+    }
+
+    table {
+      font-size: 11px;
+    }
+
+    th, td {
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div style="text-align: center; margin-top: 20px;">
+    <h1>KK Crackers</h1>
+  </div>
+
+  <table id="itemTable">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Item</th>
+        <th>Price</th>
+        <th>Per</th>
+        <th>Discounted Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Total: <span id="total">0.00</span></h3>
+  <div class="buttoncontrols">
+	  <button onclick="generatePDF()"> Download Order PDF</button>
+  </div>
+  <script>
+  const categorizedItems = {
+		"One Sound Crackers": [
+			{ name: '4" Laxmi (5pcs)', price: 67.00, per: "1 Pkt", discountedPrice: 25.00 },
+			{ name: '2.75" Kuruvi (5pcs)', price: 24.00, per: "1 Pkt", discountedPrice: 7.00 },
+			{ name: '3.5" Lakshmi (5pcs)', price: 47.00, per: "1 Pkt", discountedPrice: 14.00 },
+			{ name: '4" Deluxe Laxmi (5pcs)', price: 101.00, per: "1 Pkt", discountedPrice: 30.00 },
+			{ name: '4" Double Gold Laxmi (5pcs)', price: 101.00, per: "1 Pkt", discountedPrice: 30.00 },
+			{ name: '5" Deluxe Laxmi (5pcs)', price: 135.00, per: "1 Pkt", discountedPrice: 40.00 },
+			{ name: '6" Deluxe Laxmi (5pcs)', price: 185.00, per: "1 Pkt", discountedPrice: 55.00 },
+			{ name: '2 Sound Cracker (5pcs)', price: 168.00, per: "1 Pkt", discountedPrice: 50.00 },
+		],
+		"Rockets": [
+			{ name: "Lantern Rocket (1pcs)", price: 134.00, per: "1 Pkt", discountedPrice: 40.00 },
+			{ name: "Rocket Bomb (10pcs)", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Color Rocket (10pcs)", price: 235.00, per: "1 Box", discountedPrice: 70.00 },
+			{ name: "Lunik Rocket (10pcs)", price: 419.00, per: "1 Box", discountedPrice: 125.00 },
+			{ name: "Musical Rocket (5pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "Parachute Rocket (5pcs)", price: 1206.00, per: "1 Box", discountedPrice: 360.00 },
+		],
+		"Atom Bombs": [
+			{ name: "Hydro Bomb", price: 218.00, per: "1 Box", discountedPrice: 65.00 },
+			{ name: "Classic Bomb", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Nuclear Bomb", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Commander Bomb", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+			{ name: "Digital Bomb", price: 704.00, per: "1 Box", discountedPrice: 210.00 },
+			{ name: "Mega Nuclear", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+		],
+		"Flower Pots (10pcs)": [
+			{ name: "Flower Pot Big", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Flower Pot Special", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Flower Pot Asoka", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Flower Pot Colorkoti", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+		],
+		"Deluxe Flower Pots": [
+			{ name: "Shaan Color Pots (5pcs)", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+			{ name: "Tri Color Pots (5pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Mega Deluxe 50-50 Pots (10pcs)", price: 2175.00, per: "1 Box", discountedPrice: 650.00 },
+			{ name: "Mega Deluxe Tricolor (10pcs)", price: 2175.00, per: "1 Box", discountedPrice: 650.00 },
+			{ name: "Mega Deluxe Color Changing (10pcs)", price: 2345.00, per: "1 Box", discountedPrice: 700.00 },
+		],
+		"Ground Chakkar": [
+			{ name: "Ground Chakkar Big (10pcs)", price: 134.00, per: "1 Box", discountedPrice: 40.00 },
+			{ name: "Ground Chakkar Big (25pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Ground Chakkar Special (10pcs)", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Ground Chakkar Deluxe (10pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Mega Deluxe Spinner (10pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+		],
+		"Twinkling Star": [
+			{ name: "1.5\" Twinkling Star (10pcs)", price: 84.00, per: "1 Box", discountedPrice: 25.00 },
+			{ name: "4\" Twinkling Star (10pcs)", price: 235.00, per: "1 Box", discountedPrice: 70.00 },
+			{ name: "Jil Jil Twinkling Star (10pcs)", price: 118.00, per: "1 Pkt", discountedPrice: 35.00 },
+			{ name: "Jil Jil Twinkling Star (100pcs)", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+		],
+		"Fancy Wheels": [
+			{ name: "Disco Wheels (5pcs)", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Hi-Spin (5pcs)", price: 369.00, per: "1 Box", discountedPrice: 110.00 },
+			{ name: "Titoo 6in1 (1pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Jolly Wheel (10pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Flora Wheel (4pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "4x4 Wheel (5pcs)", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+		],
+		"Bijili’s (100% Count)": [
+			{ name: "Red Bijili (50pcs)", price: 84.00, per: "1 Pkt", discountedPrice: 25.00 },
+			{ name: "Striped Bijili (50pcs)", price: 84.00, per: "1 Pkt", discountedPrice: 25.00 },
+			{ name: "Red Bijili (100pcs)", price: 168.00, per: "1 Pkt", discountedPrice: 50.00 },
+			{ name: "Striped Bijili (100pcs)", price: 168.00, per: "1 Pkt", discountedPrice: 50.00 },
+		],
+		"Bullet Bomb": [
+			{ name: "Mini Bullet", price: 101.00, per: "1 Box", discountedPrice: 30.00 },
+			{ name: "Mega Bullet", price: 168.00, per: "1 Box", discountedPrice: 50.00 },
+			{ name: "999 Dolak Bomb", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+		],
+		"Color Matches": [
+			{ name: "Rombo Super Deluxe 5in1", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Jumbo 5in1", price: 369.00, per: "1 Box", discountedPrice: 110.00 },
+			{ name: "Mega Surprise 5in1", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+		],
+		"Paper Blast": [
+			{ name: "Paper Bomb - I", price: 168.00, per: "1 Box", discountedPrice: 50.00 },
+			{ name: "Paper Bomb - II", price: 336.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Paper Bomb - III", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Paper Bomb - IV (5pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+		],
+		"Kids Novelties": [
+			{ name: "Snake Tablet (10pcs)", price: 51.00, per: "1 Box", discountedPrice: 15.00 },
+			{ name: "Pop Pop (10pcs)", price: 34.00, per: "1 Box", discountedPrice: 10.00 },
+			{ name: "Cartoon / Stone (10pcs)", price: 84.00, per: "1 Box", discountedPrice: 25.00 },
+			{ name: "Kit Kat (10pcs)", price: 84.00, per: "1 Box", discountedPrice: 25.00 },
+			{ name: "Butterfly (10pcs)", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Traffic Signal (3pcs)", price: 235.00, per: "1 Box", discountedPrice: 70.00 },
+			{ name: "Tiny Pots (3pcs)", price: 168.00, per: "1 Box", discountedPrice: 50.00 },
+			{ name: "Ferrari Car (1pcs)", price: 336.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Sword (1pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Lollipop (5pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "90 Watts", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "Old is Gold", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Wanted Gun", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+		],
+		"Gun": [
+			{ name: "Ring Cap", price: 34.00, per: "1 Box", discountedPrice: 10.00 },
+			{ name: "Transparent Gun", price: 168.00, per: "1 Box", discountedPrice: 50.00 },
+			{ name: "Police Pistol", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+		],
+		"Smokes": [
+			{ name: "Color Smoke (3pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "Krishna Smoke Yellow (2pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Krishna Smoke Green (2pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Krishna Smoke Blue (2pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+		],
+		"Safety Hand Torches": [
+			{ name: "50 Sec Torches (5pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Wizard Wand - 40sec (5pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "100 Sec Red Flare Torches (5pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Color Falls 180 (10pcs)", price: 1005.00, per: "1 Box", discountedPrice: 300.00 },
+		],
+		"Elite Fountains": [
+			{ name: "Golden Chain Fountain", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Web Silver Fountain", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Snow Fall", price: 235.00, per: "1 Box", discountedPrice: 70.00 },
+			{ name: "Softy", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Gift", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Bees", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Sizzler", price: 319.00, per: "1 Box", discountedPrice: 95.00 },
+		],
+		"Ground Fancy": [
+			{ name: "3D Pots Gold (3pcs)", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "3D Pots Silver (3pcs)", price: 201.00, per: "1 Box", discountedPrice: 60.00 },
+			{ name: "Photo Flash - 120sec (5pcs)", price: 268.00, per: "1 Box", discountedPrice: 80.00 },
+			{ name: "Tug of War (10pcs)", price: 369.00, per: "1 Box", discountedPrice: 110.00 },
+			{ name: "Asrofi Pops", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Linga Special Shower (5pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+		],
+		"Rathnas Showers": [
+			{ name: "Golden Pops (5pcs)", price: 369.00, per: "1 Box", discountedPrice: 110.00 },
+			{ name: "Glittering Pops (5pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Sahaj Water Queen (3pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+		],
+		"Cool Showers": [
+			{ name: "Dragon Shower", price: 319.00, per: "1 Box", discountedPrice: 95.00 },
+			{ name: "Frozen Shower", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Olympic Torches", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Max - 100 Gun", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+		],
+		"Flying Series": [
+			{ name: "Helicopter (5pcs)", price: 302.00, per: "1 Box", discountedPrice: 90.00 },
+			{ name: "Drone (5pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+		],
+		"Super Premium Fountains": [
+			{ name: "Hercules 5\" Crackling (1pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Emu Egg", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "Pop Corn 8\"", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Talking Tom 8\"", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "8\" Color Changing", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Hercules 5\" Tin (3pcs)", price: 1005.00, per: "1 Tin", discountedPrice: 300.00 },
+		],
+		"Peacock Fountains": [
+			{ name: "Mini Peacock Red & Green", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Multi Color Peacock", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "Laser Peacock", price: 637.00, per: "1 Box", discountedPrice: 190.00 },
+			{ name: "Bada Peacock", price: 1180.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Special Bada Peacock", price: 1508.00, per: "1 Box", discountedPrice: 450.00 },
+		],
+		"Whistling Series": [
+			{ name: "Mega Siren (3pcs)", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Whistling Chakkar (5pcs)", price: 503.00, per: "1 Box", discountedPrice: 150.00 },
+			{ name: "Singing Dolls (10 Whistle)", price: 703.00, per: "1 Box", discountedPrice: 210.00 },
+			{ name: "Wedding Singer (50 Whistle)", price: 3685.00, per: "1 Box", discountedPrice: 1100.00 },
+		],
+		"New Arrivals 2025": [
+			{ name: "Rang Lava 6” Cone", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+			{ name: "Wire Chakkar", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "7 in1 Jumping Chakkar", price: 804.00, per: "1 Box", discountedPrice: 240.00 },
+			{ name: "Special Red (5pcs)", price: 637.00, per: "1 Box", discountedPrice: 190.00 },
+			{ name: "Military Bomb", price: 804.00, per: "1 Box", discountedPrice: 240.00 },
+			{ name: "Hanuman Gada Crackling", price: 804.00, per: "1 Box", discountedPrice: 240.00 },
+			{ name: "Guitar (1001 Shower)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Fire & Ice Double Ball", price: 1005.00, per: "1 Box", discountedPrice: 300.00 },
+			{ name: "Wonder Throw", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Thor Hammer (2pcs)", price: 804.00, per: "1 Box", discountedPrice: 240.00 },
+			{ name: "Bat with Free Gifts", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+		],
+		"Budget Aerials Attraction": [
+			{ name: "7 Short (5pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "Panta (5pcs)", price: 402.00, per: "1 Box", discountedPrice: 120.00 },
+			{ name: "7 Mines Red (5pcs)", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+			{ name: "7 Mines Green (5pcs)", price: 603.00, per: "1 Box", discountedPrice: 180.00 },
+			{ name: "7 Short (10pcs)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "30 Short", price: 1180.00, per: "1 Box", discountedPrice: 350.00 },
+		],
+		"Fancy Comets": [
+			{ name: "Chotta Fancy", price: 134.00, per: "1 Box", discountedPrice: 40.00 },
+			{ name: "2” Fancy", price: 335.00, per: "1 Box", discountedPrice: 100.00 },
+		],
+		"Krishna Flower Series": [
+			{ name: "Sun Flower (3pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Crazy Flower (3pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "Jasmine Flower (3pcs)", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+		],
+		"Krishna 2.75” Special Series": [
+			{ name: "INOX", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+			{ name: "London Dreams", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+			{ name: "Sentosa", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+			{ name: "Moon Valley", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+			{ name: "Disney World", price: 436.00, per: "1 Box", discountedPrice: 130.00 },
+		],
+		"3” Color Comets": [
+			{ name: "Cow Boy (Dlx)", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "American Delight (Dlx)", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Miami Night (Dlx)", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+		],
+		"Epay Series (3pcs)": [
+			{ name: "E Pay", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+			{ name: "Princess of Heaven", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+			{ name: "Beauty & Beast", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+		],
+		"4” World Series (2pcs)": [
+			{ name: "Snow World", price: 2513.00, per: "1 Box", discountedPrice: 750.00 },
+			{ name: "Magic World", price: 2513.00, per: "1 Box", discountedPrice: 750.00 },
+			{ name: "Dream World", price: 2513.00, per: "1 Box", discountedPrice: 750.00 },
+			{ name: "Sky World", price: 2513.00, per: "1 Box", discountedPrice: 750.00 },
+			{ name: "Star World", price: 2513.00, per: "1 Box", discountedPrice: 750.00 },
+		],
+		"4” Master of Mix Series": [
+			{ name: "Crazy Kicks", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Coaster Crazy", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Independence Day", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Mi Bubblers", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "Jurassic Park", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+			{ name: "World War 3", price: 1173.00, per: "1 Box", discountedPrice: 350.00 },
+		],
+		"4” Color Comets": [
+			{ name: "Hanging Garden", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Rainy Night", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Tower of Malaysia (Window)", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Pop Princess (Window)", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Effil Tower (Window)", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Crackling Diamond (Window)", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+			{ name: "Niagara Falls", price: 1709.00, per: "1 Box", discountedPrice: 510.00 },
+		],
+		"4.5” Sense Series": [
+			{ name: "5th Sense", price: 3000.00, per: "1 Box", discountedPrice: 900.00 },
+			{ name: "6th Sense", price: 3000.00, per: "1 Box", discountedPrice: 900.00 },
+			{ name: "7th Sense", price: 3000.00, per: "1 Box", discountedPrice: 900.00 },
+		],
+		"5 Coco Series Window": [
+			{ name: "Crackling Co-co", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+			{ name: "Silver Co-co", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+			{ name: "Ping Pong", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+			{ name: "Dia Em", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+			{ name: "7up Crackling", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+			{ name: "Dazzle World", price: 3350.00, per: "1 Box", discountedPrice: 1000.00 },
+		],
+		"5.5 Big Boss Dual Series (2pcs)": [
+			{ name: "Big Boss", price: 4000.00, per: "1 Box", discountedPrice: 1200.00 },
+			{ name: "Big Ben", price: 4000.00, per: "1 Box", discountedPrice: 1200.00 },
+			{ name: "Big Bang", price: 4000.00, per: "1 Box", discountedPrice: 1200.00 },
+		],
+		"Riders": [
+			{ name: "12 Short Riders", price: 369.00, per: "1 Box", discountedPrice: 110.00 },
+			{ name: "12 Short Crackling Hercules", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "25 Short Riders", price: 730.00, per: "1 Box", discountedPrice: 220.00 },
+			{ name: "50 Short Riders", price: 1475.00, per: "1 Box", discountedPrice: 440.00 },
+		],
+		"Classic Multicolor Shorts": [
+			{ name: "30 Short Multicolor", price: 1508.00, per: "1 Box", discountedPrice: 450.00 },
+			{ name: "60 Short Multicolor", price: 2680.00, per: "1 Box", discountedPrice: 800.00 },
+			{ name: "120 Short Multicolor", price: 5360.00, per: "1 Box", discountedPrice: 1600.00 },
+			{ name: "240 Short Multicolor", price: 10720.00, per: "1 Box", discountedPrice: 3200.00 },
+		],
+		"New Arrivals Fancy Comets": [
+			{ name: "Annai Double Ball", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+			{ name: "4” Sunshine Double Ball", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+			{ name: "4” Sunshine 7 Steps", price: 1340.00, per: "1 Box", discountedPrice: 400.00 },
+			{ name: "4” Liya 12 Steps", price: 1508.00, per: "1 Box", discountedPrice: 450.00 },
+			{ name: "5” Sunshine Continental", price: 2010.00, per: "1 Box", discountedPrice: 600.00 },
+			{ name: "5” Sunshine Spur", price: 2010.00, per: "1 Box", discountedPrice: 600.00 },
+		],
+		"Krishna Sparkles": [
+			{ name: "7cm Electric Sparkles", price: 30.00, per: "1 Box", discountedPrice: 9.00 },
+			{ name: "7cm Glittering Sparkles", price: 34.00, per: "1 Box", discountedPrice: 10.00 },
+			{ name: "7cm Green Sparkles", price: 40.00, per: "1 Box", discountedPrice: 12.00 },
+			{ name: "7cm Red Sparkles", price: 51.00, per: "1 Box", discountedPrice: 15.00 },
+			{ name: "10cm Electric Sparkles", price: 51.00, per: "1 Box", discountedPrice: 15.00 },
+			{ name: "10cm Glittering Sparkles", price: 67.00, per: "1 Box", discountedPrice: 20.00 },
+			{ name: "10cm Green Sparkles", price: 74.00, per: "1 Box", discountedPrice: 22.00 },
+			{ name: "10cm Red Sparkles", price: 101.00, per: "1 Box", discountedPrice: 30.00 },
+			{ name: "12cm Electric Sparkles", price: 74.00, per: "1 Box", discountedPrice: 22.00 },
+			{ name: "12cm Glittering Sparkles", price: 80.00, per: "1 Box", discountedPrice: 24.00 },
+			{ name: "12cm Green Sparkles", price: 118.00, per: "1 Box", discountedPrice: 35.00 },
+			{ name: "12cm Red Sparkles", price: 118.00, per: "1 Box", discountedPrice: 35.00 },
+			{ name: "15cm Electric Sparkles", price: 118.00, per: "1 Box", discountedPrice: 35.00 },
+			{ name: "15cm Glittering Sparkles", price: 118.00, per: "1 Box", discountedPrice: 35.00 },
+			{ name: "15cm Green Sparkles", price: 161.00, per: "1 Box", discountedPrice: 48.00 },
+			{ name: "15cm Red Sparkles", price: 161.00, per: "1 Box", discountedPrice: 48.00 },
+			{ name: "30cm Electric Sparkles", price: 118.00, per: "1 Box", discountedPrice: 35.00 },
+			{ name: "30cm Glittering Sparkles", price: 150.00, per: "1 Box", discountedPrice: 45.00 },
+			{ name: "30cm Green Sparkles", price: 161.00, per: "1 Box", discountedPrice: 48.00 },
+			{ name: "30cm Red Sparkles", price: 161.00, per: "1 Box", discountedPrice: 48.00 },
+			{ name: "50cm Electric Sparkles", price: 536.00, per: "1 Box", discountedPrice: 160.00 },
+			{ name: "50cm Glittering Sparkles", price: 536.00, per: "1 Box", discountedPrice: 160.00 },
+			{ name: "75cm Electric Sparkles", price: 838.00, per: "1 Box", discountedPrice: 250.00 },
+			{ name: "75cm Glittering Sparkles", price: 938.00, per: "1 Box", discountedPrice: 280.00 },
+			{ name: "Dancing Umbrella", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+		],
+		"Smoke Repeaters": [
+			{ name: "Rangooli (15 Shorts Smoke)", price: 1340.00, per: "1 Box", discountedPrice: 400.00 }
+		],
+		"Display Novelties": [
+			{ name: "Night Safari (1.5” x 10 Shell)", price: 4690.00, per: "1 Box", discountedPrice: 1400.00 },
+			{ name: "Happy Boom", price: 6700.00, per: "1 Box", discountedPrice: 2000.00 },
+			{ name: "Fire Fox", price: 6700.00, per: "1 Box", discountedPrice: 2000.00 },
+			{ name: "Star Drum", price: 8208.00, per: "1 Box", discountedPrice: 2450.00 },
+			{ name: "IPL Winner", price: 10050.00, per: "1 Box", discountedPrice: 3000.00 },
+			{ name: "Heaven Shooter (10 Bullets)", price: 2010.00, per: "1 Box", discountedPrice: 600.00 },
+			{ name: "Hand Shooter (36 Bullets)", price: 7035.00, per: "1 Box", discountedPrice: 2100.00 }
+		],
+		"Krishna Royal Shorts": [
+			{ name: "12 Short Wings (Green)", price: 670.00, per: "1 Box", discountedPrice: 200.00 },
+			{ name: "12 Short Multi Color", price: 730.00, per: "1 Box", discountedPrice: 220.00 },
+			{ name: "Premium 30 Short", price: 1843.00, per: "1 Box", discountedPrice: 550.00 },
+			{ name: "Wedding 50 Short", price: 3526.00, per: "1 Box", discountedPrice: 1050.00 },
+			{ name: "Sri Krishna 100 Short", price: 7000.00, per: "1 Box", discountedPrice: 2100.00 },
+			{ name: "Pixel 100 Short", price: 7000.00, per: "1 Box", discountedPrice: 2100.00 },
+			{ name: "Krishna Jaal 240 Short", price: 16415.00, per: "1 Box", discountedPrice: 4900.00 },
+			{ name: "Yahoo 500 Short", price: 31825.00, per: "1 Box", discountedPrice: 9500.00 }
+		],
+		"Gift Boxes": [
+			{ name: "Rathna's Gift Box - 16 items", price: 330.00, per: "1 Box", discountedPrice: 280.00 },
+			{ name: "Angry Birds Gift Box - 21 items", price: 390.00, per: "1 Box", discountedPrice: 340.00 },
+			{ name: "Melody Monsters Gift Box - 31 items", price: 530.00, per: "1 Box", discountedPrice: 480.00 },
+			{ name: "Jumbo Gift Box - 41 items", price: 700.00, per: "1 Box", discountedPrice: 650.00 },
+			{ name: "Sri Krishna Gift Box - 51 items", price: 900.00, per: "1 Box", discountedPrice: 850.00 },
+			{ name: "Peacock Gift Box - 61 items", price: 1050.00, per: "1 Box", discountedPrice: 1000.00 },
+		]
+	};
+  // Flatten data with categories
+  const itemData = [];
+  Object.entries(categorizedItems).forEach(([category, items]) => {
+    items.forEach(item => {
+      item.category = category;
+      item.quantity = 0;
+      if (!item.image) item.image = "images/ground chakkar.webp";
+      itemData.push(item);
+    });
+  });
+
+  function updateCategoryTitle(title) {
+    const catEl = document.getElementById("categoryTitle");
+    catEl.innerText = title ? title : "All Categories";
+  }
+
+  function renderTable(filterCategory = null) {
+    const tbody = document.querySelector("#itemTable tbody");
+    tbody.innerHTML = "";
+
+    let serial = 1;
+    let currentCategory = null;
+
+    //updateCategoryTitle(filterCategory);
+
+    itemData.forEach((item, index) => {
+      if (filterCategory && item.category !== filterCategory) return;
+
+      if (item.category !== currentCategory) {
+        currentCategory = item.category;
+        const catRow = document.createElement("tr");
+        catRow.innerHTML = `
+          <td colspan="7" style="background:#333; font-weight:bold; text-align:center; padding: 10px; color: white;">
+            ${currentCategory}
+          </td>`;
+        tbody.appendChild(catRow);
+      }
+
+      const subtotal = item.discountedPrice * item.quantity;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${serial++}</td>
+        <td>${item.name}</td>
+        <td>${Math.round(item.price)}</td>
+        <td>${item.per}</td>
+        <td>${Math.round(item.discountedPrice)}</td>
+        <td>
+          <button onclick="changeQty(${index}, -1)">−</button>
+          <span id="qty-${index}">${item.quantity}</span>
+          <button onclick="changeQty(${index}, 1)">+</button>
+        </td>
+        <td id="subtotal-${index}">${subtotal.toFixed(2)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateTotal();
+  }
+
+  function changeQty(index, delta) {
+    itemData[index].quantity = Math.max(0, itemData[index].quantity + delta);
+    const newSubtotal = itemData[index].discountedPrice * itemData[index].quantity;
+
+    document.getElementById(`qty-${index}`).innerText = itemData[index].quantity;
+    document.getElementById(`subtotal-${index}`).innerText = `${newSubtotal.toFixed(2)}`;
+
+    updateTotal();
+  }
+
+  function updateTotal() {
+    let total = 0;
+    itemData.forEach(item => {
+      total += item.discountedPrice * item.quantity;
+    });
+    document.getElementById("total").innerText = total.toFixed(2);
+  }
+
+  async function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const head = [["S.No", "Item", "Price", "Per", "Discounted Price", "Quantity", "Subtotal"]];
+    const body = [];
+
+    let total = 0;
+    let serial = 1;
+    let currentCategory = "";
+
+    itemData.forEach(item => {
+      if (item.quantity > 0) {
+        const subtotal = item.discountedPrice * item.quantity;
+        total += subtotal;
+
+        if (item.category !== currentCategory) {
+          currentCategory = item.category;
+          body.push([{ content: currentCategory, colSpan: 7, styles: { fillColor: [200, 200, 200], fontStyle: 'bold' } }]);
+        }
+
+        body.push([
+          String(serial++),
+          item.name,
+          `Rs ${Math.round(item.price)}`,
+          item.per,
+          `Rs ${Math.round(item.discountedPrice)}`,
+          String(item.quantity),
+          `Rs ${Math.round(subtotal)}`
+        ]);
+      }
+    });
+
+    doc.setFontSize(16);
+    doc.text("KK CRACKERS",10, 10);
+    doc.text("Crackers Order Summary", 10, 20);
+
+    doc.autoTable({
+      head: head,
+      body: body,
+      startY: 30,
+      styles: { fontSize: 11, cellPadding: 3 },
+      theme: 'grid',
+      headStyles: { fillColor: [41, 128, 185], textColor: 255 },
+    });
+
+    const finalY = doc.lastAutoTable.finalY || 30;
+    doc.setFontSize(13);
+    doc.text(`Total: Rs ${Math.round(total)}`, 14, finalY + 10);
+
+    doc.save("KK Cracker-Order-Summary.pdf");
+  }
+
+  renderTable();
+</script>
+
+</body>
+</html>
